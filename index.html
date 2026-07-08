@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>LEGO® Racers — Play in Your Browser</title>
+
+    <meta name="description"
+        content="Play LEGO® Racers (1999) in your browser — no download required. An open-source port running on WebAssembly, playable offline.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LEGO® Racers — Play in Your Browser">
+    <meta property="og:description" content="The classic 1999 LEGO® Racers, running in modern browsers via WebAssembly.">
+    <meta property="og:image" content="images/racers-logo.webp">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preload" as="image" href="/images/racers-logo.webp" fetchpriority="high">
+    <!-- Warm the browser cache with the WASM while the user is on the menu; the game
+         loader is injected only when "Run Game" is clicked (see core/emscripten.js). -->
+    <link rel="prefetch" href="/LEGORacers.wasm">
+    <style>
+        body { margin: 0; background-color: #08090b; }
+        #app:empty { visibility: hidden; }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

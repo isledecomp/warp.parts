@@ -1,0 +1,12 @@
+node_modules
+dist
+
+# Prebuilt Emscripten game binaries (symlinked/copied from racers-portable/build-web)
+LEGORacers.js
+LEGORacers.wasm
+LEGORacers.wasm.map
+
+# Extracted game assets are committed under public/; nothing else here
+.dev.vars
+.env*
+.DS_Store

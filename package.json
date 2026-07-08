@@ -1,0 +1,29 @@
+{
+  "name": "warp.parts",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && cp LEGORacers.js LEGORacers.wasm dist/ && node scripts/workbox-inject.js",
+    "build:ci": "vite build && node scripts/workbox-inject.js",
+    "check": "svelte-check --fail-on-warnings",
+    "preview": "vite preview",
+    "prepare:assets": "node scripts/prepare.js",
+    "deploy": "bash scripts/deploy.sh production",
+    "deploy:assets": "bash scripts/deploy.sh production --include-assets"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "svelte": "^5.46.4",
+    "svelte-check": "^4.0.0",
+    "terser": "^5.0.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.0",
+    "workbox-build": "^7.4.0",
+    "wrangler": "^4.86.0"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.0.3",
+    "tmp": "^0.2.4"
+  }
+}

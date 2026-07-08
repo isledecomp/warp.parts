@@ -1,0 +1,271 @@
+/* ===== Design tokens ===== */
+:root {
+    --color-primary: #ffcf00;        /* LEGO yellow */
+    --color-primary-dark: #e0b400;
+
+    --color-text-light: #f2f2f2;
+    --color-text-medium: #c2c6cc;
+    --color-text-muted: #8a8f98;
+
+    --color-bg-panel: #17191d;
+    --color-bg-card: #1e2126;
+    --color-bg-input: #101216;
+
+    --color-border-dark: #2a2d33;
+    --color-border-medium: #3a3e45;
+    --color-border-light: #565b63;
+
+    --gradient-panel: linear-gradient(180deg, #20242b, #15181d);
+    --gradient-hover: linear-gradient(180deg, #2a2f37, #1b1f25);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+
+    --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #08090b; }
+body {
+    margin: 0;
+    min-height: 100dvh;
+    /* Subtle brand glow; fixed so it always covers the full viewport (no bottom cutoff). */
+    background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 207, 0, 0.08), transparent 60%),
+        radial-gradient(900px 520px at 50% 118%, rgba(13, 105, 180, 0.10), transparent 60%),
+        #08090b;
+    background-attachment: fixed;
+    color: var(--color-text-light);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Menu shell ===== */
+#main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+    width: 900px;
+    max-width: 95vw;
+    margin: 0 auto;
+    padding: 24px 20px;
+    touch-action: manipulation;
+}
+
+.page-wrapper { display: none; width: 100%; }
+.page-wrapper.active { display: contents; }
+
+/* ===== Hero (logo + music toggle) ===== */
+#top-content {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding-top: 10px;
+}
+
+.logo-wrap {
+    position: relative;
+    display: inline-block;
+}
+
+#racers-logo {
+    width: min(560px, 86vw);
+    height: auto;
+    filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.6));
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#sound-toggle-emoji {
+    position: absolute;
+    top: -2px;
+    right: -14px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    user-select: none;
+}
+#sound-toggle-emoji:hover { transform: scale(1.15); opacity: 1; }
+
+/* ===== Button row ===== */
+#controls-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 720px;
+    /* Extra breathing room above (logo → buttons) and below (buttons → footer). */
+    margin: clamp(20px, 5vh, 44px) 0;
+}
+
+/* ===== Pages (configure / read-me) ===== */
+.page-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-text-light);
+    width: 100%;
+    touch-action: manipulation;
+}
+
+.page-back-button {
+    align-self: flex-start;
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: all 0.2s ease-in-out;
+    margin-bottom: 20px;
+}
+.page-back-button:hover { opacity: 1; color: var(--color-primary); }
+
+.page-inner-content {
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+}
+
+.page-inner-content h1 {
+    color: var(--color-primary);
+    font-size: 2.5em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.page-inner-content p {
+    color: var(--color-text-medium);
+    line-height: 1.6;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.page-inner-content a { color: var(--color-primary); text-decoration: none; }
+.page-inner-content a:hover { text-decoration: underline; }
+
+/* ===== Footer ===== */
+.footer-disclaimer {
+    font-size: 0.7em;
+    color: var(--color-text-muted);
+    text-align: center;
+    line-height: 1.4;
+    max-width: 600px;
+    width: 90%;
+}
+.footer-disclaimer p { margin: 4px 0; }
+
+.app-footer {
+    width: 100%;
+    text-align: center;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-border-dark);
+}
+.app-footer p {
+    margin: 0;
+    font-size: 0.8em;
+    color: #777;
+    font-family: 'Consolas', 'Menlo', monospace;
+    white-space: nowrap;
+}
+
+/* ===== Canvas (game) ===== */
+#canvas-wrapper {
+    display: none; /* switched to grid on launch */
+    position: fixed;
+    inset: 0;
+    place-items: center;
+    background: #000;
+    z-index: 50;
+}
+#canvas {
+    display: block;
+    width: 100vw;
+    height: 100dvh;
+    background: #000;
+    outline: none;
+}
+
+/* ===== Notification popups (update / goodbye) ===== */
+.notification-popup {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10001;
+    max-width: 300px;
+    animation: popup-bounce 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+@keyframes popup-bounce {
+    0% { transform: translateX(120%); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+.notification-popup-content {
+    position: relative;
+    background: var(--gradient-panel);
+    border: 2px solid var(--color-primary);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.update-message {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 0.95em;
+    font-weight: 500;
+    line-height: 1.4;
+    padding-right: 12px;
+}
+
+.update-reload-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--color-primary);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.update-reload-btn:hover { background: #fff; transform: scale(1.03); }
+
+.update-dismiss-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-border-dark);
+    color: var(--color-text-muted);
+    border: 2px solid var(--color-border-light);
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.update-dismiss-btn:hover { color: #fff; border-color: var(--color-primary); background: var(--color-border-medium); }
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+    #controls-wrapper { gap: 12px; }
+    .page-inner-content h1 { font-size: 2em; }
+    .page-inner-content p { font-size: 1em; }
+    .notification-popup { left: 16px; right: 16px; max-width: none; }
+}
+@media (max-width: 480px) {
+    .app-footer p { font-size: 0.65em; }
+    .page-back-button { font-size: 22px; }
+}
