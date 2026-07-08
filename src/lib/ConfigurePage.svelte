@@ -104,7 +104,7 @@
                 <p class="hint">✅ Installed — LEGO Racers is available offline.</p>
                 <button type="button" class="ghost-btn" onclick={uninstall}>Remove offline data</button>
             {:else}
-                <p class="hint">Download the original game data (~40 MB) to play without a connection.</p>
+                <p class="hint">Download the original game data (~111 MB) to play without a connection.</p>
                 <button type="button" class="primary-btn" onclick={install}>Install for offline play</button>
             {/if}
         </div>

@@ -1,6 +1,6 @@
 // Dev setup: symlink the prebuilt Emscripten binaries from racers-portable/build-web
 // into the project root, where Vite serves them at /LEGORacers.js and /LEGORacers.wasm
-// (and the build step copies them into dist/). The ~40 MB game data is NOT copied here —
+// (and the build step copies them into dist/). The ~111 MB game data is NOT copied here —
 // it's served from RACERS_DATA_DIR by the dev/preview middleware in vite.config.js.
 import { existsSync, rmSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
