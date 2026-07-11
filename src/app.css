@@ -188,6 +188,28 @@ body {
     height: 100dvh;
     background: #000;
     outline: none;
+    /* Touch controls: fingers on the canvas steer/tap the game — never scroll, zoom,
+       select or long-press-callout the page. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+/* Hidden input that summons the mobile on-screen keyboard for name entry (focused by
+   the engine through Module.racersOskFocus). Kept 1x1 and transparent, not
+   display:none — browsers refuse to focus invisible fields. */
+#osk {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: transparent;
+    z-index: 60;
 }
 
 /* ===== Notification popups (update / goodbye) ===== */
