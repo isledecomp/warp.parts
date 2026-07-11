@@ -9,18 +9,34 @@ let launched = false;
 // On-screen keyboard bridge for the game's name entry: the engine's touch layer
 // focuses the hidden #osk input (Module.racersOskFocus) to summon the mobile
 // keyboard, and keystrokes feed back through the exported racers_osk_key (printable
-// ASCII, 8 = backspace, 13 = return). stopPropagation keeps the engine's window-level
-// key handlers from double-seeing keystrokes while the input is focused; the
-// pointerdown retry covers iOS, which only shows the keyboard for a focus() made
-// inside a user gesture.
+// ASCII, 8 = backspace, 13 = return). Edits are read from the input event's inputType,
+// not keydown: Android soft keyboards (Chrome + Firefox) never fire a physical
+// Backspace/letter keydown — they emit input events with an inputType, and only iOS
+// Safari also sends real keydowns. The field is kept primed with sentinel spaces
+// (caret at the end) so a Backspace always has something to delete and reliably fires
+// its input event; an empty field silently swallows it. stopPropagation keeps the
+// engine's window-level key handlers from double-seeing keystrokes while the input is
+// focused; the pointerdown retry covers iOS, which only shows the keyboard for a
+// focus() made inside a user gesture.
 function setupOskBridge() {
     const osk = document.getElementById('osk');
     if (!osk || window.Module.racersOskFocus) return;
 
+    // Sentinel run the caret is parked after (NBSPs: whitespace so the next keystroke
+    // starts a fresh word rather than composing onto the sentinel, and >127 so they
+    // can never survive the printable-ASCII forward filter even if one leaked). We
+    // re-prime after every edit, so the field is only ever "sentinel + the char just
+    // typed" — a stateless conduit that forwards deltas, never a mirror of the name.
+    const OSK_PRIME = '\u00a0\u00a0\u00a0\u00a0';
+    function primeOsk() {
+        osk.value = OSK_PRIME;
+        try { osk.setSelectionRange(OSK_PRIME.length, OSK_PRIME.length); } catch (e) { /* not yet focusable */ }
+    }
+
     let oskWanted = false;
     window.Module.racersOskFocus = function (on) {
         oskWanted = !!on;
-        if (on) { osk.value = ''; osk.focus(); } else { osk.blur(); }
+        if (on) { primeOsk(); osk.focus(); } else { osk.blur(); }
     };
     window.addEventListener('pointerdown', function (e) {
         if (!oskWanted || e.target === osk) return;
@@ -42,19 +58,39 @@ function setupOskBridge() {
         // Safety net for stray focus steals (pointercancel, browser chrome).
         setTimeout(function () { if (oskWanted && document.activeElement !== osk) osk.focus(); }, 0);
     });
-    osk.addEventListener('input', function () {
-        const text = osk.value;
-        osk.value = '';
-        if (!window.Module._racers_osk_key) return;
-        for (let i = 0; i < text.length; i++) {
-            const c = text.charCodeAt(i);
-            if (c >= 32 && c < 127) window.Module._racers_osk_key(c);
+    osk.addEventListener('input', function (e) {
+        const send = window.Module._racers_osk_key;
+        const type = e.inputType || '';
+        if (send) {
+            if (type === 'deleteContentBackward' || type === 'deleteWordBackward' ||
+                type === 'deleteSoftLineBackward' || type === 'deleteContentForward') {
+                // Backspace: the only channel Android soft keyboards use for it. The
+                // sentinel guarantees there is a char to delete, so this reliably fires.
+                send(8);
+            } else if (type !== 'deleteCompositionText') {
+                // Insertion: forward the new printable chars. Prefer the event's data
+                // (just the inserted text); fall back to the field minus the sentinel.
+                let text = e.data;
+                if (text == null) {
+                    text = osk.value;
+                    if (text.startsWith(OSK_PRIME)) text = text.slice(OSK_PRIME.length);
+                }
+                for (let i = 0; i < text.length; i++) {
+                    const c = text.charCodeAt(i);
+                    if (c >= 32 && c < 127) send(c);
+                }
+            }
         }
+        primeOsk(); // re-arm Backspace and drop the char we just forwarded
     });
     osk.addEventListener('keydown', function (e) {
         e.stopPropagation();
-        if (e.key === 'Backspace' || e.key === 'Enter') {
-            if (window.Module._racers_osk_key) window.Module._racers_osk_key(e.key === 'Backspace' ? 8 : 13);
+        // Return confirms the name. Backspace is intentionally NOT sent here: a physical
+        // Backspace deletes a sentinel char and comes back through the input handler
+        // above, and soft keyboards fire no Backspace keydown at all — sending it here
+        // too would double-delete on desktop / iOS.
+        if (e.key === 'Enter') {
+            if (window.Module._racers_osk_key) window.Module._racers_osk_key(13);
             e.preventDefault();
         }
     });
