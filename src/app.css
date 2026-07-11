@@ -197,11 +197,14 @@ body {
 }
 /* Hidden input that summons the mobile on-screen keyboard for name entry (focused by
    the engine through Module.racersOskFocus). Kept 1x1 and transparent, not
-   display:none — browsers refuse to focus invisible fields. */
+   display:none — browsers refuse to focus invisible fields. Anchored top-left, not
+   bottom: a bottom-pinned focused field makes the browser scroll/shift the fixed
+   canvas up to reveal it above the keyboard (the "awkward shift"); at the top it is
+   already above the keyboard, so nothing moves. */
 #osk {
     position: fixed;
     left: 0;
-    bottom: 0;
+    top: 0;
     width: 1px;
     height: 1px;
     opacity: 0.01;
